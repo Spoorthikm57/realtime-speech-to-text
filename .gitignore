@@ -1,0 +1,58 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Python
+venv/
+env/
+ENV/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node.js / React / Vite
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.npm/
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+*.sql.backup
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+hs_err_pid*
+replay_pid*
+
+# Credentials
+secrets.json
+credentials.json
+service-account.json
+*.pem
+*.key
+
+# IDE and system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build and cache
+build/
+.cache/
+*.tsbuildinfo
