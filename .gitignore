@@ -43,6 +43,7 @@ secrets.json
 credentials.json
 service-account.json
 *.pem
+!backend/certs/isrgrootx1.pem
 *.key
 
 # IDE and system

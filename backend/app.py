@@ -61,7 +61,10 @@ def database_health():
             "message": "MySQL database connected successfully!"
         })
 
-    except Exception:
+    except Exception as error:
+        app.logger.error(
+            "Database health check failed (%s)", type(error).__name__
+        )
         return jsonify({
             "status": "error",
             "message": "Database health check failed."

@@ -53,9 +53,11 @@ def create_transcription():
     try:
         db.session.add(transcription)
         db.session.commit()
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
         db.session.rollback()
-        current_app.logger.error("Failed to save transcription")
+        current_app.logger.error(
+            "Failed to save transcription (%s)", type(error).__name__
+        )
         return jsonify({"error": "Failed to save transcription"}), 500
 
     return jsonify(_serialize_transcription(transcription)), 201
@@ -79,9 +81,11 @@ def list_transcriptions():
             Transcription.created_at.desc(),
             Transcription.id.desc(),
         ).all()
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
         db.session.rollback()
-        current_app.logger.error("Failed to fetch transcriptions")
+        current_app.logger.error(
+            "Failed to fetch transcriptions (%s)", type(error).__name__
+        )
         return jsonify({"error": "Failed to fetch transcriptions"}), 500
 
     return jsonify({
@@ -96,9 +100,11 @@ def list_transcriptions():
 def get_transcription(transcription_id):
     try:
         transcription = db.session.get(Transcription, transcription_id)
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
         db.session.rollback()
-        current_app.logger.error("Failed to fetch transcription")
+        current_app.logger.error(
+            "Failed to fetch transcription (%s)", type(error).__name__
+        )
         return jsonify({"error": "Failed to fetch transcription"}), 500
 
     if transcription is None:
@@ -126,9 +132,11 @@ def update_transcription(transcription_id):
         transcription.text = data["text"]
         transcription.language = data["language"]
         db.session.commit()
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
         db.session.rollback()
-        current_app.logger.error("Failed to update transcription")
+        current_app.logger.error(
+            "Failed to update transcription (%s)", type(error).__name__
+        )
         return jsonify({"error": "Failed to update transcription"}), 500
 
     return jsonify(_serialize_transcription(transcription))
@@ -146,9 +154,11 @@ def delete_transcription(transcription_id):
 
         db.session.delete(transcription)
         db.session.commit()
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
         db.session.rollback()
-        current_app.logger.error("Failed to delete transcription")
+        current_app.logger.error(
+            "Failed to delete transcription (%s)", type(error).__name__
+        )
         return jsonify({"error": "Failed to delete transcription"}), 500
 
     return jsonify({"message": "Transcription deleted successfully"})

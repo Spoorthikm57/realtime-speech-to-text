@@ -1,6 +1,8 @@
 import unittest
+from unittest.mock import patch
 
 from flask import Flask
+from sqlalchemy.exc import SQLAlchemyError
 
 from database.db import db
 from routes.transcription_routes import transcription_bp
@@ -35,6 +37,32 @@ class TranscriptionApiTests(unittest.TestCase):
             with self.subTest(payload=payload):
                 response = self.client.post("/api/transcriptions", json=payload)
                 self.assertEqual(response.status_code, 400)
+
+    def test_database_errors_are_logged_safely_and_return_generic_response(self):
+        error_message = (
+            "DATABASE_URL=mysql://db-user:db-password@db.example/app "
+            "API_KEY=example-key"
+        )
+        with patch(
+            "routes.transcription_routes.db.session.commit",
+            side_effect=SQLAlchemyError(error_message),
+        ):
+            with self.assertLogs(self.app.logger, level="ERROR") as logs:
+                response = self.client.post(
+                    "/api/transcriptions",
+                    json={"text": "hello", "language": "en"},
+                )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(
+            response.get_json(),
+            {"error": "Failed to save transcription"},
+        )
+        log_output = "\n".join(logs.output)
+        self.assertIn("SQLAlchemyError", log_output)
+        self.assertNotIn("db-password", log_output)
+        self.assertNotIn("example-key", log_output)
+        self.assertNotIn("DATABASE_URL", log_output)
 
     def test_create_list_search_and_get_transcription(self):
         first = self.client.post(
